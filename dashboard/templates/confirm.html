@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Confirm — Airport Announcements{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>⚠️ Confirmation required</h2>
+  <p>{{ message }}</p>
+  <p class="mono" dir="auto">{{ command }}</p>
+  <div class="row">
+    <form method="post" action="/confirm">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button class="btn btn-primary">✅ Confirm &amp; Broadcast</button>
+    </form>
+    <a class="btn" href="/">🚫 Cancel</a>
+  </div>
+</section>
+{% endblock %}

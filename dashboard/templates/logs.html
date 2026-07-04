@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Logs — Airport Announcements{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row space-between">
+    <h2>Audit log</h2>
+    <a class="btn btn-sm" href="/logs/export.csv">⬇ Export CSV</a>
+  </div>
+  <div class="row filters">
+    <a class="chip {{ 'chip-on' if not status_filter }}" href="/logs">All</a>
+    <a class="chip {{ 'chip-on' if status_filter=='success' }}" href="/logs?status_filter=success">Success</a>
+    <a class="chip {{ 'chip-on' if status_filter=='failed' }}" href="/logs?status_filter=failed">Failed</a>
+  </div>
+  <table>
+    <thead><tr>
+      <th>ID</th><th>Time (UTC)</th><th>Operator</th><th>Type</th><th>Status</th>
+      <th>Command</th><th>Dest</th><th>Zones</th><th>Error</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'row-ok' if r['status']=='success' else 'row-err' }}">
+        <td>{{ r['id'] }}</td>
+        <td class="mono">{{ r['ts_utc'] }}</td>
+        <td>{{ r['operator_name'] or r['operator_id'] }}</td>
+        <td>{{ r['type'] }}</td>
+        <td>{{ r['status'] }}</td>
+        <td dir="auto">{{ r['command_raw'] }}</td>
+        <td>{{ r['dest'] or '' }}</td>
+        <td>{{ r['zones'] or '' }}</td>
+        <td class="muted" dir="auto">{{ r['error'] or '' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="muted">No rows.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="row pager">
+    {% if page > 1 %}<a class="btn btn-sm" href="/logs?page={{ page-1 }}{{ '&status_filter='+status_filter if status_filter }}">← Prev</a>{% endif %}
+    <span class="muted">page {{ page }}</span>
+    {% if has_next %}<a class="btn btn-sm" href="/logs?page={{ page+1 }}{{ '&status_filter='+status_filter if status_filter }}">Next →</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

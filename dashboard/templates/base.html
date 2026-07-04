@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Airport Announcements{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">🛫 Baghdad Intl — Announcements</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/logs">Logs</a>
+      <a href="/manage">Manage</a>
+      {% if paused %}
+        <span class="pill pill-paused">⏸ PAUSED</span>
+        <form class="inline" method="post" action="/resume"><button class="btn btn-sm">Resume</button></form>
+      {% else %}
+        <span class="pill pill-live">● LIVE</span>
+        <form class="inline" method="post" action="/kill"><button class="btn btn-sm btn-danger">Kill</button></form>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    total {{ counts.total }} · success {{ counts.success }} · failed {{ counts.failed }}
+    · engine {{ primary }} → {{ fallback }}
+  </footer>
+</body>
+</html>

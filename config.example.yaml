@@ -1,0 +1,70 @@
+# =============================================================================
+# Airport Voice-Announcement System — configuration template
+# Copy to `config.yaml` and edit. Secrets do NOT go here — put them in `.env`
+# (see .env.example) or Windows Credential Manager. Any value omitted here falls
+# back to the built-in defaults in config.py.
+# =============================================================================
+
+general:
+  airport_name_ar: "مَطَارُ بَغْدَادَ الدُّوَلِيُّ"
+  airport_name_en: "Baghdad International Airport"
+  gap_ms: 500                    # silence (ms) between the Arabic and English segments
+  language_order: [ar, en]       # spoken order after the chime
+
+paths:
+  # Relative paths are resolved against the project root.
+  cache_dir: "cache"             # synthesized-audio cache (saves API spend)
+  logs_dir: "logs"
+  assets_dir: "assets"
+  chime_file: "assets/chime.wav" # attention tone prepended to every announcement
+  db_file: "storage/announcements.db"
+  overrides_file: "storage/overrides.json"   # admin locked-pronunciation store
+  operators_store: "storage/operators.json"  # runtime operator/admin list (overrides seed below)
+  dictionaries_store: "storage/dictionaries.json"  # dashboard-added airlines/destinations
+
+tts:
+  primary: "elevenlabs"          # primary engine: elevenlabs | edge
+  fallback: "edge"               # fallback engine: edge | azure
+  sample_rate: 44100             # output sample rate (Hz)
+  target_dbfs: -16.0             # loudness-normalize target (dBFS)
+  pregenerate: true              # pre-render static fragments (intro/closing/destinations)
+  elevenlabs:
+    voice_id: ""                 # [OPERATOR-PROVIDED] ElevenLabs Arabic-capable voice id
+    model: "eleven_multilingual_v2"
+  edge:
+    arabic_voice: "ar-IQ-BasselNeural"   # also try ar-SA-HamedNeural
+    english_voice: "en-US-GuyNeural"     # also try en-GB-RyanNeural
+
+audio:
+  # Name (substring) or index of the Windows output device wired to the PA line-in.
+  # null = system default device. Discover devices with `python -m audio.router --list`.
+  output_device: null
+  default_zones: ["general"]
+  zones:
+    general:   { device: null, relay: null }
+    # concourse: { device: "USB Audio", relay: { type: "serial", port: "COM3", channel: 1 } }
+    # gate_24:   { device: null,        relay: { type: "usb-hid", channel: 24 } }
+
+telegram:
+  enabled: true
+  admins: []                     # [OPERATOR-PROVIDED] telegram user IDs (full control + kill-switch)
+  operators: []                  # [OPERATOR-PROVIDED] telegram user IDs (broadcast only)
+  rate_limit_per_min: 6          # max broadcasts per user per minute
+  require_confirmation_for: ["final_call"]   # types that need an explicit confirm before airing
+
+dashboard:
+  enabled: true
+  host: "127.0.0.1"              # bind 0.0.0.0 to expose on the LAN (secure it first!)
+  port: 8080
+  operator_id: null              # a whitelisted telegram id the web UI broadcasts AS (required to broadcast from the web)
+  require_auth: false            # set true to gate the UI behind HTTP Basic auth
+  auth_user: "admin"             # username for HTTP Basic (password via DASHBOARD_PASSWORD in .env)
+
+alerts:
+  enabled: true
+  admin_chat_id: null            # telegram chat id that receives failure alerts
+
+logging:
+  level: "INFO"                  # DEBUG | INFO | WARNING | ERROR
+  rotate_max_bytes: 5242880      # 5 MB per log file before rotation
+  rotate_backups: 5

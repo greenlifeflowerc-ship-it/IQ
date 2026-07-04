@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Home — Airport Announcements{% endblock %}
+{% block content %}
+
+{% if not actor_ok %}
+<div class="banner banner-warn">
+  ⚠️ Web broadcasting is disabled: set <code>dashboard.operator_id</code> to a whitelisted
+  Telegram id (Manage → Operators) so the dashboard can broadcast. Preview still works.
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>New announcement</h2>
+  <form method="post">
+    <textarea name="command" rows="2" placeholder="IA 215 IST G 24  ·  IA F 215 IST G 24  ·  IA A 215 IST  ·  N محمد" dir="auto" required></textarea>
+    <div class="row">
+      <button class="btn" formaction="/preview">🔎 Preview</button>
+      <button class="btn btn-primary" formaction="/broadcast">📢 Broadcast</button>
+    </div>
+  </form>
+
+  {% if result %}
+  <div class="result {{ 'ok' if result.ok else 'err' }}">
+    <div class="result-head">
+      {{ '🔎 Preview' if result.mode == 'preview' else '📢 Broadcast' }} —
+      <strong>{{ result.text }}</strong>
+    </div>
+    {% if result.text_ar %}<p class="ar" dir="rtl" lang="ar">{{ result.text_ar }}</p>{% endif %}
+    {% if result.text_en %}<p class="en" dir="ltr" lang="en">{{ result.text_en }}</p>{% endif %}
+    {% if result.audio %}
+      <audio controls preload="none" src="/audio?name={{ result.audio }}"></audio>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Recent activity <a class="link-sm" href="/logs">view all →</a></h2>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Operator</th><th>Type</th><th>Status</th><th>Command</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'row-ok' if r['status']=='success' else 'row-err' }}">
+        <td class="mono">{{ r['ts_utc'] }}</td>
+        <td>{{ r['operator_name'] or r['operator_id'] }}</td>
+        <td>{{ r['type'] }}</td>
+        <td>{{ r['status'] }}</td>
+        <td dir="auto">{{ r['command_raw'] }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No announcements yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Manage — Airport Announcements{% endblock %}
+{% block content %}
+{% if msg %}<div class="banner banner-info">{{ msg }}</div>{% endif %}
+
+<section class="card">
+  <h2>Operators &amp; admins</h2>
+  <p class="muted">Operators can broadcast; admins can also manage and use the kill-switch.</p>
+  <ul class="taglist">
+    {% for uid in admins %}<li class="tag tag-admin">{{ uid }} (admin)
+      <form class="inline" method="post" action="/manage/operator">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ uid }}">
+        <button class="x">×</button></form></li>{% endfor %}
+    {% for uid in operators %}{% if uid not in admins %}<li class="tag">{{ uid }}
+      <form class="inline" method="post" action="/manage/operator">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ uid }}">
+        <button class="x">×</button></form></li>{% endif %}{% endfor %}
+  </ul>
+  <form class="row" method="post" action="/manage/operator">
+    <input type="hidden" name="action" value="add">
+    <input name="user_id" type="number" placeholder="Telegram user id" required>
+    <select name="role"><option value="operator">operator</option><option value="admin">admin</option></select>
+    <button class="btn btn-sm">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Airlines <span class="muted">(runtime additions)</span></h2>
+  <table>
+    <thead><tr><th>Code</th><th>Arabic</th><th>English</th><th></th></tr></thead>
+    <tbody>
+    {% for code, v in added.airlines.items() %}
+      <tr><td class="mono">{{ code }}</td><td dir="rtl" lang="ar">{{ v.ar }}</td><td>{{ v.en }}</td>
+      <td><form class="inline" method="post" action="/manage/airline">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="code" value="{{ code }}">
+        <button class="x">×</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Only seeded airlines. Add more below.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <form class="row" method="post" action="/manage/airline">
+    <input type="hidden" name="action" value="add">
+    <input name="code" placeholder="Code (e.g. FZ)" required>
+    <input name="ar" placeholder="Arabic (diacritized)" dir="rtl" lang="ar" required>
+    <input name="en" placeholder="English" required>
+    <button class="btn btn-sm">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Destinations <span class="muted">(runtime additions)</span></h2>
+  <table>
+    <thead><tr><th>Code</th><th>Arabic</th><th>English</th><th></th></tr></thead>
+    <tbody>
+    {% for code, v in added.destinations.items() %}
+      <tr><td class="mono">{{ code }}</td><td dir="rtl" lang="ar">{{ v.ar }}</td><td>{{ v.en }}</td>
+      <td><form class="inline" method="post" action="/manage/destination">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="code" value="{{ code }}">
+        <button class="x">×</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Only seeded destinations. Add more below.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <form class="row" method="post" action="/manage/destination">
+    <input type="hidden" name="action" value="add">
+    <input name="code" placeholder="Code (e.g. MED)" required>
+    <input name="ar" placeholder="Arabic (diacritized)" dir="rtl" lang="ar" required>
+    <input name="en" placeholder="English" required>
+    <button class="btn btn-sm">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Locked pronunciations <span class="muted">(name/word overrides)</span></h2>
+  <table>
+    <thead><tr><th>Input</th><th>Locked diacritized form</th><th></th></tr></thead>
+    <tbody>
+    {% for key, v in overrides.items() %}
+      <tr><td dir="auto">{{ v.display }}</td><td dir="rtl" lang="ar">{{ v.value }}</td>
+      <td><form class="inline" method="post" action="/manage/override">
+        <input type="hidden" name="action" value="remove"><input type="hidden" name="text" value="{{ v.display }}">
+        <button class="x">×</button></form></td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No overrides yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <form class="row" method="post" action="/manage/override">
+    <input type="hidden" name="action" value="add">
+    <input name="text" placeholder="As typed (e.g. زوينة)" dir="rtl" lang="ar" required>
+    <input name="value" placeholder="Locked form (زُوَيْنَة)" dir="rtl" lang="ar" required>
+    <button class="btn btn-sm">Lock</button>
+  </form>
+</section>
+{% endblock %}
